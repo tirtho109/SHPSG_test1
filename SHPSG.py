@@ -22,13 +22,13 @@ def SHPSG(Ei, Fi, D2_8, D9_15):
     I[1,:] = [1,1,1]
     I[2,:] = [D_2,D_2,D_2]
     for c in range(3,9):
-        dn = [D_2*((c-1)/2)**(-1.387)/np.sqrt(3),D_2*((c-1)/2)**(-1.387)/np.sqrt(3),
-              D_2*((c-1)/2)**(-1.387)/np.sqrt(3)]
+        dn = [D_2*(c/2)**(-1.387)/np.sqrt(3),D_2*(c/2)**(-1.387)/np.sqrt(3),
+              D_2*(c/2)**(-1.387)/np.sqrt(3)]
         I[c,:] = dn
 
-    for c in range(9,15):
-        dn = [D_9*((c-1)/9)**(-1.426)/np.sqrt(3),D_9*((c-1)/9)**(-1.426)/np.sqrt(3),
-              D_9*((c-1)/9)**(-1.426)/np.sqrt(3)]
+    for c in range(9,16):
+        dn = [D_9*(c/9)**(-1.426)/np.sqrt(3),D_9*(c/9)**(-1.426)/np.sqrt(3),
+              D_9*(c/9)**(-1.426)/np.sqrt(3)]
         I[c,:] = dn
 
     L = np.zeros((16**2,3))
@@ -37,13 +37,14 @@ def SHPSG(Ei, Fi, D2_8, D9_15):
     # Randomly generate P including C1'-C15' with c_n^(-m)=(-1)^m*c_n^m*
     for n in range(1,16):
         J = np.ones((n+1,3))-2*np.random.rand(n+1,3) # [-1,1]
-        K = np.flipud(J[0:n,:])
-        A = [[(-1)**n,(-1)**n,(-1)**n]]
-        B = K*A
+        K = np.flipud(J[1:n+1,:])
+        signs_re = np.array([[(-1)**m]*3 for m in range(n, 0, -1)])
+        B = K*signs_re
         L[n**2:(n+1)**2,:] = np.append(J,B,axis=0)
         M = np.ones((n,3))-2*np.random.rand(n,3)
-        M1 = np.append(M,[[0,0,0]],axis = 0)
-        N[n**2:(n+1)**2,:] = np.append(M1,np.flipud((-1)**(n+1)*M),axis = 0)
+        M1 = np.append([[0,0,0]],M,axis = 0)
+        signs_im = np.array([[(-1)**(m+1)]*3 for m in range(n, 0, -1)])
+        N[n**2:(n+1)**2,:] = np.append(M1,np.flipud(signs_im*M),axis = 0)
 
     P = L+N*1j
     P[0,:] = np.ones((1,3))-2*np.random.rand(1,3)

@@ -1,5 +1,7 @@
 import numpy as np
-from scipy.special import sph_harm
+from scipy.special import sph_harm_y as _sph_harm_new
+def sph_harm(m, n, theta, phi):
+    return _sph_harm_new(n, m, theta, phi)
 
 # calcualte coordinates with SH expansion
 def sph2cart(coeff, phi, theta):
